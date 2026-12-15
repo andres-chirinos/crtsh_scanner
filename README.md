@@ -100,3 +100,36 @@ JSONL saved to: certificates.jsonl (15 cert records)
 Analysis CSV saved to: analysis.csv (10 domains)
 ```
 The analysis CSV will contain: `domain, level, first_seen, last_seen, is_active`, allowing you to see exactly when a domain appeared, when it disappeared, and if it's currently valid (Vigente/Expirado).
+
+# ODKN v0.4 Bundle & `recon-cli`
+
+Este repositorio también se expone como un **bundle nativo [ODKN v0.4 / OKF v0.3](https://github.com/andres-chirinos/odkn)** en la raíz:
+
+- **Capa 1 (Semántica y Contratos):** [`index.md`](index.md), [`concepts/`](concepts/index.md), [`datasets/`](datasets/index.md) (10 utilidades CLI con contratos locales `tableschema/2.0` / `jsonschema/2020-12` anclados por `sha256`) y [`computations/pipeline-recon.md`](computations/pipeline-recon.md) (linaje declarativo PROV-O).
+- **Capa 2 (Acceso `cli-sandbox`):** [`.odkn/access/datasets/`](.odkn/access/datasets/) expone cada utilidad a través del entrypoint unificado `recon-cli` cumpliendo `ODKN-E010` (`--` antes de placeholders tipados y sin secretos en el descriptor).
+- **Capa 3 (Gobernanza Declarativa):** [`.odkn/policy/`](.odkn/policy/) declara pistas `authoritative: false` y guardrails TLP 2.0 (`TLP:GREEN` + `has_personal_data: true` + `allow_external_llm_context: false` en `datasets/whois-bo` y `computations/pipeline-recon`; `TLP:CLEAR` en el resto).
+
+## Instalar y ejecutar `recon-cli`
+```console
+pip install -e .
+recon-cli dig -- example.com A
+recon-cli crtsh -- umsa.bo
+recon-cli crtsh-scanner --output-format analysis-csv --exclude-expired -- example.com
+```
+
+Para `datasets/open-rank`, `OPEN_RANK_API_KEY` se inyecta fuera de banda por el operador (nunca se declara en `.odkn/access/`).
+
+## Validar el bundle ODKN offline
+```console
+pip install pytest "git+https://github.com/andres-chirinos/odkn.git#subdirectory=usecases/odkn/python"
+odkn validate . --strict --json
+odkn verify . --all --min-trust discovery --no-default-trust-config --json
+pytest -v
+```
+
+## Promover a `execution_mode: "oci-ro"`
+Tras publicar la imagen definida en [`Dockerfile`](Dockerfile) mediante `.github/workflows/publish-oci.yml`, actualiza los descriptores con el digest real de GHCR:
+```console
+python3 scripts/update_oci_digest.py --digest sha256:<64-hex-chars> --mode add
+```
+

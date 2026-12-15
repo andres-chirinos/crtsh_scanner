@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crtsh-scanner"
+version = "0.4.0"
+description = "Reconnaissance and domain discovery toolkit exposed as an ODKN v0.4 bundle"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+    "requests",
+    "publicsuffixlist",
+    "pandas",
+    "psycopg2-binary",
+    "dnspython",
+    "beautifulsoup4",
+    "python-dotenv",
+]
+
+[project.scripts]
+recon-cli = "recon_cli:main"
+
+[tool.setuptools]
+py-modules = ["recon_cli", "crtsh_scanner"]

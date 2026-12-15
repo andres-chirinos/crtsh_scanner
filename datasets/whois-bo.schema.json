@@ -1,0 +1,65 @@
+{
+  "$schema": "https://specs.frictionlessdata.io/schemas/table-schema.json",
+  "fields": [
+    {
+      "name": "timestamp",
+      "type": "datetime",
+      "description": "Marca temporal UTC ISO-8601 de la consulta.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "action",
+      "type": "string",
+      "description": "Identificador fijo de acción (whois_bo).",
+      "constraints": { "required": true, "enum": ["whois_bo"] }
+    },
+    {
+      "name": "target",
+      "type": "string",
+      "description": "Palabra o dominio raíz consultado en NIC.BO.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "ok",
+      "type": "boolean",
+      "description": "Indica si la consulta devolvió resultados válidos.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "status",
+      "type": "integer",
+      "description": "Código de estado HTTP o interno (200, 404, 500).",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "description": "Mensaje de error si ok es false."
+    },
+    {
+      "name": "whois_dominio",
+      "type": "string",
+      "description": "Dominio o subdominio .bo descubierto en NIC.BO."
+    },
+    {
+      "name": "whois_estado",
+      "type": "string",
+      "description": "Estado del dominio en NIC.BO (ej. Registrado)."
+    },
+    {
+      "name": "whois_precio",
+      "type": "string",
+      "description": "Precio reportado por NIC.BO cuando está disponible."
+    },
+    {
+      "name": "whois_detalles_General_Titular",
+      "type": "string",
+      "description": "Titular registrado del dominio (puede contener datos personales)."
+    },
+    {
+      "name": "whois_detalles_General_Fecha de Registro",
+      "type": "string",
+      "description": "Fecha de registro del dominio en NIC.BO."
+    }
+  ]
+}

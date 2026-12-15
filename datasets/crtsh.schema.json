@@ -1,0 +1,49 @@
+{
+  "$schema": "https://specs.frictionlessdata.io/schemas/table-schema.json",
+  "fields": [
+    {
+      "name": "timestamp",
+      "type": "datetime",
+      "description": "Marca temporal UTC ISO-8601 de la consulta.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "action",
+      "type": "string",
+      "description": "Identificador fijo de acción (crtsh).",
+      "constraints": { "required": true, "enum": ["crtsh"] }
+    },
+    {
+      "name": "target",
+      "type": "string",
+      "description": "Dominio base consultado en crt.sh.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "ok",
+      "type": "boolean",
+      "description": "Indica si la petición HTTP a crt.sh tuvo éxito.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "status",
+      "type": "integer",
+      "description": "Código de estado HTTP devuelto por crt.sh."
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "description": "Detalle del error HTTP, de red o parseo JSON."
+    },
+    {
+      "name": "crt_subdomain",
+      "type": "string",
+      "description": "Subdominio único extraído de Subject Alternative Names (una fila por subdominio)."
+    },
+    {
+      "name": "crt_raw_data",
+      "type": "string",
+      "description": "Carga JSON serializada de respaldo cuando la respuesta no es una lista."
+    }
+  ]
+}
