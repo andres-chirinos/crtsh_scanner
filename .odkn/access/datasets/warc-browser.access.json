@@ -1,0 +1,30 @@
+{
+  "schema_version": "0.4",
+  "concept_id": "datasets/warc-browser",
+  "resources": [
+    {
+      "id": "warc-browser-cli",
+      "access_kind": "cli-sandbox",
+      "wrapper_provenance": "official-custodian",
+      "execution_mode": "operator-local-binary",
+      "binary_id": "recon-cli",
+      "argv_template": [
+        "warc-browser",
+        "--max-pages",
+        "10",
+        "--",
+        {
+          "name": "target",
+          "pattern": "^(https?://)?[A-Za-z0-9._:/?%&=-]{1,512}$"
+        },
+        {
+          "name": "depth",
+          "enum": ["0", "1", "2", "3"]
+        }
+      ],
+      "network_mode": "operator-allowlist",
+      "output_format": "csv",
+      "connector_id": "odkn-cli-sandbox"
+    }
+  ]
+}

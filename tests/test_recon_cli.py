@@ -210,7 +210,7 @@ def test_ping_and_traceroute_bounds_and_delegation(monkeypatch):
 def test_every_odkn_access_argv_template_parses_cleanly_in_recon_cli():
     access_dir = REPO_ROOT / ".odkn" / "access" / "datasets"
     files = sorted(access_dir.glob("*.access.json"))
-    assert len(files) == 16
+    assert len(files) == 18
 
     parser = recon_cli.build_parser()
     for path in files:

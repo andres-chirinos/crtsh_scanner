@@ -164,6 +164,50 @@ def _cmd_dns_sec(args: argparse.Namespace) -> int:
     return _run_script("scripts/dns_sec.py", ["--target", args.target, "--timeout", str(args.timeout)])
 
 
+def _cmd_web_snapshot(args: argparse.Namespace) -> int:
+    script_args = [
+        "--target",
+        args.target,
+        "--out-dir",
+        args.out_dir,
+        "--timeout",
+        str(args.timeout),
+    ]
+    if args.full_page:
+        script_args.append("--full-page")
+    return _run_script("scripts/web_snapshot.py", script_args)
+
+
+def _cmd_warc_browser(args: argparse.Namespace) -> int:
+    depth_raw = args.depth_pos if args.depth_pos is not None else args.depth
+    try:
+        depth = int(depth_raw)
+    except (TypeError, ValueError):
+        print(f"recon-cli: invalid depth {depth_raw!r}", file=sys.stderr)
+        return 2
+    if depth < 0 or depth > 3:
+        print("recon-cli: warc-browser depth must be between 0 and 3", file=sys.stderr)
+        return 2
+    if args.max_pages < 1 or args.max_pages > 50:
+        print("recon-cli: --max-pages must be between 1 and 50", file=sys.stderr)
+        return 2
+    return _run_script(
+        "scripts/warc_browser.py",
+        [
+            "--target",
+            args.target,
+            "--depth",
+            str(depth),
+            "--max-pages",
+            str(args.max_pages),
+            "--out-dir",
+            args.out_dir,
+            "--timeout",
+            str(args.timeout),
+        ],
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="recon-cli",
@@ -265,6 +309,24 @@ def build_parser() -> argparse.ArgumentParser:
     p_dnssec.add_argument("--timeout", type=float, default=5.0)
     p_dnssec.add_argument("target", help="Target domain (pass after `--`)")
     p_dnssec.set_defaults(handler=_cmd_dns_sec)
+
+    # Wave 2: Playwright web snapshot & third-party audit
+    p_snap = sub.add_parser("web-snapshot", help="Capture rendered screenshot and third-party domains via Playwright (CSV stdout)")
+    p_snap.add_argument("--out-dir", default="data/snapshots")
+    p_snap.add_argument("--full-page", action="store_true")
+    p_snap.add_argument("--timeout", type=int, default=25)
+    p_snap.add_argument("target", help="Target URL or domain (pass after `--`)")
+    p_snap.set_defaults(handler=_cmd_web_snapshot)
+
+    # Wave 2: Playwright JS-rendered WARC/1.1 archiver
+    p_wb = sub.add_parser("warc-browser", help="Archive JS-rendered site into ISO 28500 WARC/1.1 via Playwright (CSV manifest stdout)")
+    p_wb.add_argument("--depth", type=int, default=1)
+    p_wb.add_argument("--max-pages", type=int, default=10)
+    p_wb.add_argument("--out-dir", default="data/warc-browser")
+    p_wb.add_argument("--timeout", type=int, default=25)
+    p_wb.add_argument("target", help="Target URL or domain (pass after `--`)")
+    p_wb.add_argument("depth_pos", nargs="?", default=None, help="Optional crawl depth (0-3) after `--`")
+    p_wb.set_defaults(handler=_cmd_warc_browser)
 
     return parser
 

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://specs.frictionlessdata.io/schemas/table-schema.json",
+  "fields": [
+    { "name": "timestamp", "type": "datetime", "constraints": { "required": true } },
+    { "name": "action", "type": "string", "constraints": { "required": true, "enum": ["warc_browser"] } },
+    { "name": "target", "type": "string", "constraints": { "required": true } },
+    { "name": "ok", "type": "boolean", "constraints": { "required": true } },
+    { "name": "status", "type": "string" },
+    { "name": "error", "type": "string" },
+    { "name": "wb_depth", "type": "integer", "constraints": { "minimum": 0, "maximum": 3 } },
+    { "name": "wb_max_pages", "type": "integer", "constraints": { "minimum": 1, "maximum": 50 } },
+    { "name": "wb_warc_path", "type": "string", "description": "Ruta local al archivo ISO 28500 WARC/1.1 .warc.gz." },
+    { "name": "wb_cdx_path", "type": "string", "description": "Ruta local al índice .cdx generado." },
+    { "name": "wb_warc_sha256", "type": "string", "description": "Digest SHA-256 del archivo .warc.gz." },
+    { "name": "wb_warc_bytes", "type": "integer" },
+    { "name": "wb_pages_captured", "type": "integer", "description": "Páginas HTML navegadas y renderizadas con Chromium." },
+    { "name": "wb_resources_captured", "type": "integer", "description": "Total de respuestas HTTP/HTTPS empaquetadas en el WARC." }
+  ]
+}

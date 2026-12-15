@@ -33,3 +33,4 @@ Reúne sondas de postura técnica y stack web utilizadas para caracterizar sitio
 * [Metadatos, Cabeceras y Grafo de Enlaces (`site-meta`)](../datasets/site-meta.md)
 * [Detección de Tecnologías (`tech-detect`)](../datasets/tech-detect.md)
 * [Higiene DNS y Correo (`dns-sec`)](../datasets/dns-sec.md)
+* [Captura Visual y Terceros (`web-snapshot`)](../datasets/web-snapshot.md)
