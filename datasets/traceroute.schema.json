@@ -1,0 +1,44 @@
+{
+  "$schema": "https://specs.frictionlessdata.io/schemas/table-schema.json",
+  "fields": [
+    {
+      "name": "timestamp",
+      "type": "datetime",
+      "description": "Marca temporal UTC ISO-8601 de la traza de red.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "action",
+      "type": "string",
+      "description": "Identificador fijo de acción (traceroute).",
+      "constraints": { "required": true, "enum": ["traceroute"] }
+    },
+    {
+      "name": "target",
+      "type": "string",
+      "description": "Host o IP destino.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "ok",
+      "type": "boolean",
+      "description": "Indica si traceroute/tracepath finalizó sin error.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "status",
+      "type": "integer",
+      "description": "Código de salida del binario traceroute o tracepath."
+    },
+    {
+      "name": "raw_output",
+      "type": "string",
+      "description": "Salida completa de saltos intermedios y tiempos de respuesta."
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "description": "Mensaje de error de validación del objetivo."
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "$schema": "https://specs.frictionlessdata.io/schemas/table-schema.json",
+  "fields": [
+    {
+      "name": "timestamp",
+      "type": "datetime",
+      "description": "Marca temporal UTC ISO-8601 de la consulta.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "action",
+      "type": "string",
+      "description": "Identificador fijo de acción (ipguide).",
+      "constraints": { "required": true, "enum": ["ipguide"] }
+    },
+    {
+      "name": "target",
+      "type": "string",
+      "description": "IP, prefijo CIDR o ASN consultado en ip.guide.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "ok",
+      "type": "boolean",
+      "description": "Indica si la consulta a ip.guide retornó respuesta válida.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "status",
+      "type": "integer",
+      "description": "Código de estado HTTP devuelto por ip.guide."
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "description": "Mensaje de error HTTP o de conexión."
+    },
+    {
+      "name": "ipg_ip",
+      "type": "string",
+      "description": "Dirección IP resuelta o consultada."
+    },
+    {
+      "name": "ipg_network_cidr",
+      "type": "string",
+      "description": "Bloque CIDR de red asociado."
+    },
+    {
+      "name": "ipg_network_autonomous_system_asn",
+      "type": "integer",
+      "description": "Número de sistema autónomo (ASN)."
+    },
+    {
+      "name": "ipg_network_autonomous_system_name",
+      "type": "string",
+      "description": "Nombre del sistema autónomo."
+    },
+    {
+      "name": "ipg_network_autonomous_system_organization",
+      "type": "string",
+      "description": "Organización propietaria del ASN."
+    },
+    {
+      "name": "ipg_location_country",
+      "type": "string",
+      "description": "País de geolocalización reportado por ip.guide."
+    },
+    {
+      "name": "ipg_location_city",
+      "type": "string",
+      "description": "Ciudad de geolocalización reportada por ip.guide."
+    },
+    {
+      "name": "ipg_raw_data",
+      "type": "string",
+      "description": "Respuesta cruda cuando la carga no es un objeto JSON aplanable."
+    }
+  ]
+}

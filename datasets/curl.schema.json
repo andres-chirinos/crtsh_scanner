@@ -1,0 +1,49 @@
+{
+  "$schema": "https://specs.frictionlessdata.io/schemas/table-schema.json",
+  "fields": [
+    {
+      "name": "timestamp",
+      "type": "datetime",
+      "description": "Marca temporal UTC ISO-8601 de la sonda HTTP.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "action",
+      "type": "string",
+      "description": "Identificador fijo de acción (curl).",
+      "constraints": { "required": true, "enum": ["curl"] }
+    },
+    {
+      "name": "target",
+      "type": "string",
+      "description": "Host o URL consultada con seguimiento de redirecciones.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "ok",
+      "type": "boolean",
+      "description": "Indica si curl obtuvo respuesta y métricas HTTP válidas.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "description": "Código HTTP final devuelto por el servidor."
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "description": "Error de red, timeout o parseo de curl."
+    },
+    {
+      "name": "curl_http_code",
+      "type": "integer",
+      "description": "Código de estado HTTP numérico (ej. 200, 301, 404)."
+    },
+    {
+      "name": "curl_latency_seconds",
+      "type": "number",
+      "description": "Tiempo total de respuesta (time_total) en segundos."
+    }
+  ]
+}

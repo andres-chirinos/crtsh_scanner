@@ -1,0 +1,74 @@
+{
+  "$schema": "https://specs.frictionlessdata.io/schemas/table-schema.json",
+  "fields": [
+    {
+      "name": "timestamp",
+      "type": "datetime",
+      "description": "Marca temporal UTC ISO-8601 de la consulta.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "action",
+      "type": "string",
+      "description": "Identificador fijo de acción (open_rank).",
+      "constraints": { "required": true, "enum": ["open_rank"] }
+    },
+    {
+      "name": "target",
+      "type": "string",
+      "description": "Dominio consultado en OpenPageRank.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "ok",
+      "type": "boolean",
+      "description": "Indica si la petición a openpagerank.com tuvo éxito.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "status",
+      "type": "integer",
+      "description": "Código de estado HTTP devuelto por OpenPageRank."
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "description": "Mensaje de error HTTP, red o decodificación JSON."
+    },
+    {
+      "name": "opr_status_code",
+      "type": "integer",
+      "description": "Código interno de estado de evaluación del dominio en OpenPageRank."
+    },
+    {
+      "name": "opr_domain",
+      "type": "string",
+      "description": "Dominio normalizado por OpenPageRank."
+    },
+    {
+      "name": "opr_page_rank_integer",
+      "type": "integer",
+      "description": "Puntuación entera de PageRank (0 a 10)."
+    },
+    {
+      "name": "opr_page_rank_decimal",
+      "type": "number",
+      "description": "Puntuación decimal de PageRank."
+    },
+    {
+      "name": "opr_rank",
+      "type": "string",
+      "description": "Posición global de popularidad del dominio."
+    },
+    {
+      "name": "opr_error",
+      "type": "string",
+      "description": "Mensaje interno cuando el dominio no tiene métricas."
+    },
+    {
+      "name": "opr_raw_data",
+      "type": "string",
+      "description": "JSON de respaldo cuando response[] viene vacío."
+    }
+  ]
+}

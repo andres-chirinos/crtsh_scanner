@@ -1,0 +1,44 @@
+{
+  "$schema": "https://specs.frictionlessdata.io/schemas/table-schema.json",
+  "fields": [
+    {
+      "name": "timestamp",
+      "type": "datetime",
+      "description": "Marca temporal UTC ISO-8601 de la consulta.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "action",
+      "type": "string",
+      "description": "Identificador fijo de acción (dnslookup).",
+      "constraints": { "required": true, "enum": ["dnslookup"] }
+    },
+    {
+      "name": "target",
+      "type": "string",
+      "description": "Host o dominio consultado.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "ok",
+      "type": "boolean",
+      "description": "Indica si el comando dig +short o nslookup finalizó con éxito.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "status",
+      "type": "integer",
+      "description": "Código de retorno del binario DNS invocado."
+    },
+    {
+      "name": "raw_output",
+      "type": "string",
+      "description": "Salida compacta de registros DNS (o stderr si falló)."
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "description": "Error de validación de entrada o tipo DNS."
+    }
+  ]
+}

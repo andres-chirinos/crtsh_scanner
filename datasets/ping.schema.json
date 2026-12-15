@@ -1,0 +1,60 @@
+{
+  "$schema": "https://specs.frictionlessdata.io/schemas/table-schema.json",
+  "fields": [
+    {
+      "name": "timestamp",
+      "type": "datetime",
+      "description": "Marca temporal UTC ISO-8601 de la sonda ICMP.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "action",
+      "type": "string",
+      "description": "Identificador fijo de acción (ping).",
+      "constraints": { "required": true, "enum": ["ping"] }
+    },
+    {
+      "name": "target",
+      "type": "string",
+      "description": "Host o IP objetivo de la sonda ICMP.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "ok",
+      "type": "boolean",
+      "description": "Indica si el host respondió con estadísticas RTT válidas.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "description": "Estado de la sonda ('0' accesible, '1' inaccesible).",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "description": "Detalle de pérdida de paquetes o error de ping."
+    },
+    {
+      "name": "ping_avg",
+      "type": "number",
+      "description": "Latencia RTT promedio en milisegundos."
+    },
+    {
+      "name": "ping_max",
+      "type": "number",
+      "description": "Latencia RTT máxima en milisegundos."
+    },
+    {
+      "name": "ping_min",
+      "type": "number",
+      "description": "Latencia RTT mínima en milisegundos."
+    },
+    {
+      "name": "ping_mdev",
+      "type": "number",
+      "description": "Desviación media (mdev) del RTT en milisegundos."
+    }
+  ]
+}

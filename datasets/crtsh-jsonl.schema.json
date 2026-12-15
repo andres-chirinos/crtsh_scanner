@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/andres-chirinos/crtsh_scanner/odkn/datasets/crtsh-jsonl.schema.json",
+  "title": "crt.sh Raw Certificate Record (JSONL line)",
+  "type": "object",
+  "properties": {
+    "id": { "type": "integer" },
+    "issuer_ca_id": { "type": "integer" },
+    "issuer_name": { "type": "string" },
+    "common_name": { "type": ["string", "null"] },
+    "name_value": { "type": "string" },
+    "entry_timestamp": { "type": ["string", "null"] },
+    "not_before": { "type": ["string", "null"] },
+    "not_after": { "type": ["string", "null"] },
+    "serial_number": { "type": ["string", "null"] }
+  },
+  "required": ["name_value"],
+  "additionalProperties": true
+}

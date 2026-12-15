@@ -1,0 +1,66 @@
+{
+  "$schema": "https://specs.frictionlessdata.io/schemas/table-schema.json",
+  "fields": [
+    {
+      "name": "timestamp",
+      "type": "datetime",
+      "description": "Marca temporal UTC ISO-8601 de la consulta.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "action",
+      "type": "string",
+      "description": "Identificador fijo de acción (dig).",
+      "constraints": { "required": true, "enum": ["dig"] }
+    },
+    {
+      "name": "target",
+      "type": "string",
+      "description": "Host o dominio consultado.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "ok",
+      "type": "boolean",
+      "description": "Indica si dig devolvió al menos un registro de respuesta.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "description": "Código de estado de la consulta ('0' éxito, '1' error).",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "description": "Mensaje de error o ausencia de registros."
+    },
+    {
+      "name": "dig_record_name",
+      "type": "string",
+      "description": "Nombre del registro DNS devuelto en ANSWER."
+    },
+    {
+      "name": "dig_ttl",
+      "type": "integer",
+      "description": "Tiempo de vida (TTL) en segundos."
+    },
+    {
+      "name": "dig_class",
+      "type": "string",
+      "description": "Clase DNS (ej. IN)."
+    },
+    {
+      "name": "dig_type",
+      "type": "string",
+      "description": "Tipo de registro DNS devuelto.",
+      "constraints": { "enum": ["A", "AAAA", "CNAME", "MX", "TXT", "NS", "SOA", "PTR"] }
+    },
+    {
+      "name": "dig_value",
+      "type": "string",
+      "description": "Valor (RDATA) del registro DNS."
+    }
+  ]
+}

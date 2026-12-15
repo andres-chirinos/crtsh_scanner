@@ -1,0 +1,33 @@
+{
+  "$schema": "https://specs.frictionlessdata.io/schemas/table-schema.json",
+  "fields": [
+    {
+      "name": "domain",
+      "type": "string",
+      "description": "Dominio o subdominio único descubierto en certificados SSL/TLS.",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "level",
+      "type": "integer",
+      "description": "Nivel jerárquico de etiquetas del dominio.",
+      "constraints": { "required": true, "minimum": 1 }
+    },
+    {
+      "name": "first_seen",
+      "type": "date",
+      "description": "Fecha más temprana (not_before) observada en certificados del dominio."
+    },
+    {
+      "name": "last_seen",
+      "type": "date",
+      "description": "Fecha de expiración más tardía (not_after) observada para el dominio."
+    },
+    {
+      "name": "is_active",
+      "type": "string",
+      "description": "Estado de vigencia temporal del certificado más reciente.",
+      "constraints": { "required": true, "enum": ["Vigente", "Expirado"] }
+    }
+  ]
+}
