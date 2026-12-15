@@ -1,0 +1,19 @@
+{
+  "$schema": "https://specs.frictionlessdata.io/schemas/table-schema.json",
+  "fields": [
+    { "name": "timestamp", "type": "datetime", "constraints": { "required": true } },
+    { "name": "action", "type": "string", "constraints": { "required": true, "enum": ["wayback_cdx"] } },
+    { "name": "target", "type": "string", "constraints": { "required": true } },
+    { "name": "ok", "type": "boolean", "constraints": { "required": true } },
+    { "name": "status", "type": "integer" },
+    { "name": "error", "type": "string" },
+    { "name": "wb_match_type", "type": "string", "constraints": { "enum": ["exact", "prefix", "host", "domain"] } },
+    { "name": "wb_total_snapshots", "type": "integer" },
+    { "name": "wb_first_capture", "type": "string", "description": "Marca temporal YYYYMMDDhhmmss de la primera captura." },
+    { "name": "wb_last_capture", "type": "string", "description": "Marca temporal YYYYMMDDhhmmss de la última captura." },
+    { "name": "wb_status_200_count", "type": "integer" },
+    { "name": "wb_latest_status", "type": "string" },
+    { "name": "wb_latest_mimetype", "type": "string" },
+    { "name": "wb_latest_archive_url", "type": "string" }
+  ]
+}

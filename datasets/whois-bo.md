@@ -33,7 +33,7 @@ x-odkn:
   contracts:
     - standard: tableschema/2.0
       path: ./whois-bo.schema.json
-      sha256: 93ea5ec8f3d5096bbd96dc358a49dbc2033fd886ef3d30a706eb9af710e1f86f
+      sha256: 88bf6ff736907300f6e0a70da81aa1eb472ec03668607824ce0380826e432a49
       format: csv
   lineage:
     - relation: prov:wasGeneratedBy

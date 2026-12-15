@@ -1,0 +1,24 @@
+{
+  "schema_version": "0.4",
+  "concept_id": "datasets/dns-sec",
+  "resources": [
+    {
+      "id": "dns-sec-cli",
+      "access_kind": "cli-sandbox",
+      "wrapper_provenance": "official-custodian",
+      "execution_mode": "operator-local-binary",
+      "binary_id": "recon-cli",
+      "argv_template": [
+        "dns-sec",
+        "--",
+        {
+          "name": "target",
+          "pattern": "^[A-Za-z0-9.-]{1,253}$"
+        }
+      ],
+      "network_mode": "operator-allowlist",
+      "output_format": "csv",
+      "connector_id": "odkn-cli-sandbox"
+    }
+  ]
+}

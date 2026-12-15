@@ -89,6 +89,81 @@ def _cmd_traceroute(args: argparse.Namespace) -> int:
     )
 
 
+def _cmd_tls_audit(args: argparse.Namespace) -> int:
+    if args.port < 1 or args.port > 65535:
+        print("recon-cli: --port must be between 1 and 65535", file=sys.stderr)
+        return 2
+    return _run_script(
+        "scripts/tls_audit.py",
+        ["--target", args.target, "--port", str(args.port), "--timeout", str(args.timeout)],
+    )
+
+
+def _cmd_site_meta(args: argparse.Namespace) -> int:
+    script_args = ["--target", args.target, "--timeout", str(args.timeout)]
+    if args.skip_well_known:
+        script_args.append("--skip-well-known")
+    return _run_script("scripts/site_meta.py", script_args)
+
+
+def _cmd_tech_detect(args: argparse.Namespace) -> int:
+    return _run_script("scripts/tech_detect.py", ["--target", args.target, "--timeout", str(args.timeout)])
+
+
+def _cmd_wayback_cdx(args: argparse.Namespace) -> int:
+    return _run_script(
+        "scripts/wayback_cdx.py",
+        [
+            "--target",
+            args.target,
+            "--match-type",
+            args.match_type,
+            "--limit",
+            str(args.limit),
+        ],
+    )
+
+
+def _cmd_wayback_save(args: argparse.Namespace) -> int:
+    script_args = ["--target", args.target]
+    if args.capture_outlinks:
+        script_args.append("--capture-outlinks")
+    return _run_script("scripts/wayback_save.py", script_args)
+
+
+def _cmd_warc_crawl(args: argparse.Namespace) -> int:
+    depth_raw = args.depth_pos if args.depth_pos is not None else args.depth
+    try:
+        depth = int(depth_raw)
+    except (TypeError, ValueError):
+        print(f"recon-cli: invalid depth {depth_raw!r}", file=sys.stderr)
+        return 2
+    if depth < 1 or depth > 5:
+        print("recon-cli: depth must be between 1 and 5", file=sys.stderr)
+        return 2
+    if args.quota_mb < 1 or args.quota_mb > 500:
+        print("recon-cli: --quota-mb must be between 1 and 500", file=sys.stderr)
+        return 2
+
+    script_args = [
+        "--target",
+        args.target,
+        "--depth",
+        str(depth),
+        "--quota-mb",
+        str(args.quota_mb),
+        "--out-dir",
+        args.out_dir,
+    ]
+    if args.ignore_robots:
+        script_args.append("--ignore-robots")
+    return _run_script("scripts/warc_crawl.py", script_args)
+
+
+def _cmd_dns_sec(args: argparse.Namespace) -> int:
+    return _run_script("scripts/dns_sec.py", ["--target", args.target, "--timeout", str(args.timeout)])
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="recon-cli",
@@ -108,32 +183,14 @@ def build_parser() -> argparse.ArgumentParser:
         p.set_defaults(handler=lambda a, s=script_rel: _cmd_simple(s, a))
 
     # Unified crt.sh (web HTTP or db PostgreSQL)
-    p_crt = sub.add_parser(
-        "crtsh",
-        help="Query crt.sh via HTTP (`--source web`) or PostgreSQL (`--source db`)",
-    )
-    p_crt.add_argument(
-        "--source",
-        choices=("web", "db"),
-        default="web",
-        help="crt.sh backend: 'web' (HTTP API) or 'db' (PostgreSQL). Default: web",
-    )
-    p_crt.add_argument(
-        "--output-format",
-        choices=("csv", "analysis-csv", "jsonl"),
-        default="csv",
-        help="Output format written to stdout (default: csv)",
-    )
-    p_crt.add_argument(
-        "--query-type",
-        choices=("domain", "keyword"),
-        default="domain",
-        help="Query mode (default: domain)",
-    )
-    p_crt.add_argument("--exclude-expired", action="store_true", help="Exclude expired certificates")
-    p_crt.add_argument("--extended", action="store_true", help="Include extended wildcard search")
-    p_crt.add_argument("--db-limit", type=int, default=30000, help="PostgreSQL record limit (--source db)")
-    p_crt.add_argument("--levels", type=int, default=None, help="Allowed extra subdomain levels")
+    p_crt = sub.add_parser("crtsh", help="Query crt.sh via HTTP (`--source web`) or PostgreSQL (`--source db`)")
+    p_crt.add_argument("--source", choices=("web", "db"), default="web")
+    p_crt.add_argument("--output-format", choices=("csv", "analysis-csv", "jsonl"), default="csv")
+    p_crt.add_argument("--query-type", choices=("domain", "keyword"), default="domain")
+    p_crt.add_argument("--exclude-expired", action="store_true")
+    p_crt.add_argument("--extended", action="store_true")
+    p_crt.add_argument("--db-limit", type=int, default=30000)
+    p_crt.add_argument("--levels", type=int, default=None)
     p_crt.add_argument("target", help="Domain or keyword query (pass after `--`)")
     p_crt.set_defaults(handler=_cmd_crtsh)
 
@@ -143,32 +200,71 @@ def build_parser() -> argparse.ArgumentParser:
         ("dnslookup", "scripts/dnslookup.py", "Query compact DNS records via dig +short/nslookup (CSV stdout)"),
     ):
         p = sub.add_parser(name, help=help_text)
-        p.add_argument(
-            "--record-type",
-            default=None,
-            choices=ALLOWED_DNS_TYPES,
-            help="DNS record type (default: A)",
-        )
+        p.add_argument("--record-type", default=None, choices=ALLOWED_DNS_TYPES)
         p.add_argument("target", help="Target hostname or IP (pass after `--`)")
-        p.add_argument(
-            "record_type_pos",
-            nargs="?",
-            default=None,
-            help="Optional DNS record type passed positionally after `--`",
-        )
+        p.add_argument("record_type_pos", nargs="?", default=None)
         p.set_defaults(handler=lambda a, s=script_rel: _cmd_dns(s, a))
 
     # Ping
     p_ping = sub.add_parser("ping", help="Measure ICMP RTT statistics via ping (CSV stdout)")
-    p_ping.add_argument("--count", type=int, default=4, help="ICMP packet count (1-20, default: 4)")
+    p_ping.add_argument("--count", type=int, default=4)
     p_ping.add_argument("target", help="Target hostname or IP (pass after `--`)")
     p_ping.set_defaults(handler=_cmd_ping)
 
     # Traceroute
     p_tr = sub.add_parser("traceroute", help="Trace network hops via traceroute/tracepath (CSV stdout)")
-    p_tr.add_argument("--max-hops", type=int, default=20, help="Maximum hops (1-64, default: 20)")
+    p_tr.add_argument("--max-hops", type=int, default=20)
     p_tr.add_argument("target", help="Target hostname or IP (pass after `--`)")
     p_tr.set_defaults(handler=_cmd_traceroute)
+
+    # Wave 1: TLS audit
+    p_tls = sub.add_parser("tls-audit", help="Inspect live TLS/SSL certificate and protocol (CSV stdout)")
+    p_tls.add_argument("--port", type=int, default=443)
+    p_tls.add_argument("--timeout", type=float, default=8.0)
+    p_tls.add_argument("target", help="Target hostname or IP (pass after `--`)")
+    p_tls.set_defaults(handler=_cmd_tls_audit)
+
+    # Wave 1: Site metadata, security headers, well-known files & link graph
+    p_meta = sub.add_parser("site-meta", help="Extract HTML metadata, security headers, and link graph (CSV stdout)")
+    p_meta.add_argument("--timeout", type=float, default=12.0)
+    p_meta.add_argument("--skip-well-known", action="store_true")
+    p_meta.add_argument("target", help="Target URL or domain (pass after `--`)")
+    p_meta.set_defaults(handler=_cmd_site_meta)
+
+    # Wave 1: Wappalyzer-style technology detection
+    p_tech = sub.add_parser("tech-detect", help="Detect web technologies via local Wappalyzer-style signatures (CSV stdout)")
+    p_tech.add_argument("--timeout", type=float, default=12.0)
+    p_tech.add_argument("target", help="Target URL or domain (pass after `--`)")
+    p_tech.set_defaults(handler=_cmd_tech_detect)
+
+    # Wave 1: Wayback CDX (read-only)
+    p_wb_cdx = sub.add_parser("wayback-cdx", help="Query Wayback Machine CDX historical snapshots (CSV stdout)")
+    p_wb_cdx.add_argument("--match-type", choices=("exact", "prefix", "host", "domain"), default="host")
+    p_wb_cdx.add_argument("--limit", type=int, default=500)
+    p_wb_cdx.add_argument("target", help="Target URL or domain (pass after `--`)")
+    p_wb_cdx.set_defaults(handler=_cmd_wayback_cdx)
+
+    # Wave 1: Wayback Save Page Now
+    p_wb_save = sub.add_parser("wayback-save", help="Submit URL to Wayback Machine Save Page Now (CSV stdout)")
+    p_wb_save.add_argument("--capture-outlinks", action="store_true")
+    p_wb_save.add_argument("target", help="Target URL or domain (pass after `--`)")
+    p_wb_save.set_defaults(handler=_cmd_wayback_save)
+
+    # Wave 1: WARC crawl via GNU wget
+    p_warc = sub.add_parser("warc-crawl", help="Archive website into ISO 28500 .warc.gz via wget (CSV manifest stdout)")
+    p_warc.add_argument("--depth", type=int, default=1)
+    p_warc.add_argument("--quota-mb", type=int, default=25)
+    p_warc.add_argument("--out-dir", default="data/warc")
+    p_warc.add_argument("--ignore-robots", action="store_true")
+    p_warc.add_argument("target", help="Target URL or domain (pass after `--`)")
+    p_warc.add_argument("depth_pos", nargs="?", default=None, help="Optional crawl depth (1-5) after `--`")
+    p_warc.set_defaults(handler=_cmd_warc_crawl)
+
+    # Wave 1: DNS security & email hygiene
+    p_dnssec = sub.add_parser("dns-sec", help="Audit SPF, DMARC, CAA, DNSSEC, MX, and NS records (CSV stdout)")
+    p_dnssec.add_argument("--timeout", type=float, default=5.0)
+    p_dnssec.add_argument("target", help="Target domain (pass after `--`)")
+    p_dnssec.set_defaults(handler=_cmd_dns_sec)
 
     return parser
 

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://specs.frictionlessdata.io/schemas/table-schema.json",
+  "fields": [
+    { "name": "timestamp", "type": "datetime", "constraints": { "required": true } },
+    { "name": "action", "type": "string", "constraints": { "required": true, "enum": ["warc_crawl"] } },
+    { "name": "target", "type": "string", "constraints": { "required": true } },
+    { "name": "ok", "type": "boolean", "constraints": { "required": true } },
+    { "name": "status", "type": "string" },
+    { "name": "error", "type": "string" },
+    { "name": "warc_depth", "type": "integer", "constraints": { "minimum": 1, "maximum": 5 } },
+    { "name": "warc_quota_mb", "type": "integer", "constraints": { "minimum": 1, "maximum": 500 } },
+    { "name": "warc_path", "type": "string", "description": "Ruta local al archivo ISO 28500 .warc.gz generado." },
+    { "name": "warc_cdx_path", "type": "string", "description": "Ruta local al índice .cdx generado." },
+    { "name": "warc_sha256", "type": "string", "description": "Digest SHA-256 del archivo .warc.gz." },
+    { "name": "warc_bytes", "type": "integer", "description": "Tamaño en bytes del archivo .warc.gz." },
+    { "name": "warc_pages_captured", "type": "integer", "description": "Cantidad de registros indexados en el archivo .cdx." }
+  ]
+}
