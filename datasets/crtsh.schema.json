@@ -16,24 +16,30 @@
     {
       "name": "target",
       "type": "string",
-      "description": "Dominio base consultado en crt.sh.",
+      "description": "Dominio o palabra clave consultada en crt.sh.",
       "constraints": { "required": true }
     },
     {
       "name": "ok",
       "type": "boolean",
-      "description": "Indica si la petición HTTP a crt.sh tuvo éxito.",
+      "description": "Indica si la consulta a crt.sh tuvo éxito.",
       "constraints": { "required": true }
     },
     {
       "name": "status",
       "type": "integer",
-      "description": "Código de estado HTTP devuelto por crt.sh."
+      "description": "Código de estado de la consulta (HTTP o 200 para consulta DB)."
     },
     {
       "name": "error",
       "type": "string",
-      "description": "Detalle del error HTTP, de red o parseo JSON."
+      "description": "Detalle del error HTTP, de red, base de datos o parseo JSON."
+    },
+    {
+      "name": "crt_source",
+      "type": "string",
+      "description": "Backend utilizado para la consulta ('web' HTTP API o 'db' PostgreSQL).",
+      "constraints": { "required": true, "enum": ["web", "db"] }
     },
     {
       "name": "crt_subdomain",
@@ -43,7 +49,7 @@
     {
       "name": "crt_raw_data",
       "type": "string",
-      "description": "Carga JSON serializada de respaldo cuando la respuesta no es una lista."
+      "description": "Carga JSON serializada de respaldo cuando la respuesta web no es una lista."
     }
   ]
 }

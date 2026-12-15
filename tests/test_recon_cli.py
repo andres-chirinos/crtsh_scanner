@@ -1,4 +1,4 @@
-"""Unit tests for recon_cli entrypoint, ODKN argv_template compatibility, and update_oci_digest."""
+"""Unit tests for recon_cli entrypoint, unified crtsh (web/db), ODKN argv_template compatibility, and update_oci_digest."""
 
 from __future__ import annotations
 
@@ -22,6 +22,12 @@ assert _spec and _spec.loader
 update_oci_digest = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(update_oci_digest)
 
+_scripts_dir = str(REPO_ROOT / "scripts")
+if _scripts_dir not in sys.path:
+    sys.path.insert(0, _scripts_dir)
+import crtsh as crtsh_script  # noqa: E402
+import crtsh_engine  # noqa: E402
+
 
 def test_simple_subcommands_delegate_after_double_dash(monkeypatch):
     captured = []
@@ -34,7 +40,6 @@ def test_simple_subcommands_delegate_after_double_dash(monkeypatch):
 
     for tool, expected_script in (
         ("whois-bo", "scripts/whois_bo.py"),
-        ("crtsh", "scripts/crtsh.py"),
         ("curl", "scripts/curl.py"),
         ("ipguide", "scripts/ipguide.py"),
         ("open-rank", "scripts/open_rank.py"),
@@ -43,6 +48,93 @@ def test_simple_subcommands_delegate_after_double_dash(monkeypatch):
         rc = recon_cli.main([tool, "--", "example.com"])
         assert rc == 0
         assert captured == [[sys.executable, str(REPO_ROOT / expected_script), "--target", "example.com"]]
+
+
+def test_crtsh_subcommand_delegates_web_and_db_modes(monkeypatch):
+    captured = []
+
+    def fake_run(cmd, check=False):
+        captured.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+
+    rc = recon_cli.main(["crtsh", "--source", "web", "--output-format", "csv", "--", "umsa.bo"])
+    assert rc == 0
+    assert captured[-1] == [
+        sys.executable,
+        str(REPO_ROOT / "scripts/crtsh.py"),
+        "--target",
+        "umsa.bo",
+        "--source",
+        "web",
+        "--query-type",
+        "domain",
+        "--output-format",
+        "csv",
+    ]
+
+    rc = recon_cli.main(["crtsh", "--source", "db", "--output-format", "jsonl", "--db-limit", "500", "--", "umsa.bo"])
+    assert rc == 0
+    assert captured[-1] == [
+        sys.executable,
+        str(REPO_ROOT / "scripts/crtsh.py"),
+        "--target",
+        "umsa.bo",
+        "--source",
+        "db",
+        "--query-type",
+        "domain",
+        "--output-format",
+        "jsonl",
+        "--db-limit",
+        "500",
+    ]
+
+
+def test_crtsh_script_web_and_db_csv_and_jsonl_outputs(monkeypatch, capsys):
+    # Test web CSV mode
+    monkeypatch.setattr(
+        crtsh_script,
+        "lookup_crtsh_web",
+        lambda q, query_type="domain", exclude_expired=False: {
+            "ok": True,
+            "status_code": 200,
+            "data": [{"name_value": "www.example.com\napi.example.com"}],
+        },
+    )
+    rc = crtsh_script.main(["--target", "example.com", "--source", "web", "--output-format", "csv"])
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert "crt_source,crt_subdomain" in out
+    assert ",web,api.example.com" in out
+    assert ",web,www.example.com" in out
+
+    # Test db CSV mode and jsonl mode using mocked engine
+    def fake_get_subdomains(domain, args, extended=None):
+        assert args.use_db is True
+        crtsh_engine.ALL_CERTS_JSON.append({"name_value": "db.example.com"})
+        crtsh_engine.update_domain_analysis("db.example.com", "2026-01-01T00:00:00Z", "2027-01-01T00:00:00Z")
+        return {"db.example.com"}
+
+    monkeypatch.setattr(crtsh_engine, "get_subdomains", fake_get_subdomains)
+
+    rc = crtsh_script.main(["--target", "example.com", "--source", "db", "--output-format", "csv"])
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert ",db,db.example.com" in out
+
+    rc = crtsh_script.main(["--target", "example.com", "--source", "db", "--output-format", "jsonl"])
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert json.loads(out.strip()) == {"name_value": "db.example.com"}
+
+    rc = crtsh_script.main(["--target", "example.com", "--source", "db", "--output-format", "analysis-csv"])
+    assert rc == 0
+    out = capsys.readouterr().out
+    lines = out.splitlines()
+    assert lines[0] == "domain,level,first_seen,last_seen,is_active"
+    assert "db.example.com,2,2026-01-01,2027-01-01,Vigente" in lines[1]
 
 
 def test_dns_subcommands_accept_positional_record_type_after_double_dash(monkeypatch):
@@ -115,34 +207,10 @@ def test_ping_and_traceroute_bounds_and_delegation(monkeypatch):
     assert recon_cli.main(["traceroute", "--max-hops", "100", "--", "1.1.1.1"]) == 2
 
 
-def test_crtsh_scanner_streams_pure_csv_or_jsonl_to_stdout(monkeypatch, capsys):
-    def fake_run(cmd, stdout=None, stderr=None, check=False):
-        assert stdout is sys.stderr
-        if "--analyze-csv" in cmd:
-            out_path = Path(cmd[cmd.index("--analyze-csv") + 1])
-            out_path.write_text("domain,level,first_seen,last_seen,is_active\nexample.com,2,2026-01-01,2027-01-01,Vigente\n", encoding="utf-8")
-        elif "--jsonl" in cmd:
-            out_path = Path(cmd[cmd.index("--jsonl") + 1])
-            out_path.write_text('{"name_value": "example.com"}\n', encoding="utf-8")
-        return subprocess.CompletedProcess(cmd, 0)
-
-    monkeypatch.setattr(subprocess, "run", fake_run)
-
-    rc = recon_cli.main(["crtsh-scanner", "--output-format", "analysis-csv", "--exclude-expired", "--", "example.com"])
-    assert rc == 0
-    out = capsys.readouterr().out
-    assert out.startswith("domain,level,first_seen,last_seen,is_active\n")
-
-    rc = recon_cli.main(["crtsh-scanner", "--output-format", "jsonl", "--exclude-expired", "--", "example.com"])
-    assert rc == 0
-    out = capsys.readouterr().out
-    assert json.loads(out.strip()) == {"name_value": "example.com"}
-
-
 def test_every_odkn_access_argv_template_parses_cleanly_in_recon_cli():
     access_dir = REPO_ROOT / ".odkn" / "access" / "datasets"
     files = sorted(access_dir.glob("*.access.json"))
-    assert len(files) == 10
+    assert len(files) == 9
 
     parser = recon_cli.build_parser()
     for path in files:
@@ -173,8 +241,9 @@ def test_update_oci_digest_add_and_replace(tmp_path):
     digest = "sha256:" + "a" * 64
     assert update_oci_digest.update_descriptors(tmp_path, digest, mode="add") == 0
     doc = json.loads(target.read_text(encoding="utf-8"))
-    assert len(doc["resources"]) == 2
-    assert doc["resources"][1]["execution_mode"] == "oci-ro"
-    assert doc["resources"][1]["container_image_digest"] == digest
+    assert len(doc["resources"]) == 12
+    oci_resources = [r for r in doc["resources"] if r["execution_mode"] == "oci-ro"]
+    assert len(oci_resources) == 6
+    assert all(r["container_image_digest"] == digest for r in oci_resources)
 
     assert update_oci_digest.update_descriptors(tmp_path, "not-a-digest", mode="add") == 2

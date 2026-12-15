@@ -2,8 +2,8 @@
 """Unified ODKN cli-sandbox entrypoint (`recon-cli`) for crtsh_scanner utilities.
 
 Accepts typed positional arguments after `--` (matching ODKN-E010 `argv_template[]`
-rules) and delegates to the existing scripts under `scripts/` and `crtsh_scanner.py`
-without modifying their standalone CLI contracts.
+rules) and delegates to the scripts under `scripts/` without breaking their
+standalone CLI contracts.
 """
 
 from __future__ import annotations
@@ -12,7 +12,6 @@ import argparse
 import os
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 ALLOWED_DNS_TYPES = ("A", "AAAA", "CNAME", "MX", "TXT", "NS", "SOA", "PTR")
@@ -38,6 +37,28 @@ def _run_script(script_rel: str, script_args: list[str]) -> int:
 
 def _cmd_simple(script_rel: str, args: argparse.Namespace) -> int:
     return _run_script(script_rel, ["--target", args.target])
+
+
+def _cmd_crtsh(args: argparse.Namespace) -> int:
+    script_args = [
+        "--target",
+        args.target,
+        "--source",
+        args.source,
+        "--query-type",
+        args.query_type,
+        "--output-format",
+        args.output_format,
+    ]
+    if args.exclude_expired:
+        script_args.append("--exclude-expired")
+    if args.extended:
+        script_args.append("--extended")
+    if args.source == "db":
+        script_args.extend(["--db-limit", str(args.db_limit)])
+    if args.levels is not None:
+        script_args.extend(["--levels", str(args.levels)])
+    return _run_script("scripts/crtsh.py", script_args)
 
 
 def _cmd_dns(script_rel: str, args: argparse.Namespace) -> int:
@@ -68,58 +89,6 @@ def _cmd_traceroute(args: argparse.Namespace) -> int:
     )
 
 
-def _cmd_crtsh_scanner(args: argparse.Namespace) -> int:
-    root = _repo_root()
-    script_path = root / "crtsh_scanner.py"
-    if not script_path.is_file():
-        print(f"recon-cli: script not found: {script_path}", file=sys.stderr)
-        return 2
-
-    with tempfile.TemporaryDirectory(prefix="recon-crtsh-") as tmpdir:
-        tmp = Path(tmpdir)
-        state_dir = tmp / "state"
-        state_dir.mkdir(parents=True, exist_ok=True)
-
-        cmd = [sys.executable, str(script_path), "--state-dir", str(state_dir)]
-        if args.query_type == "keyword":
-            cmd.extend(["--keyword", args.target])
-        else:
-            cmd.extend(["--domain", args.target])
-
-        if args.exclude_expired:
-            cmd.append("--exclude_expired")
-        if args.extended:
-            cmd.append("--extended")
-        if args.use_db:
-            cmd.extend(["--use-db", "--db-limit", str(args.db_limit)])
-        if args.levels is not None:
-            cmd.extend(["--levels", str(args.levels)])
-
-        if args.output_format == "jsonl":
-            out_file = tmp / "certificates.jsonl"
-            cmd.extend(["--jsonl", str(out_file)])
-        elif args.output_format == "analysis-csv":
-            out_file = tmp / "analysis.csv"
-            cmd.extend(["--analyze-csv", str(out_file)])
-        else:
-            out_file = tmp / "domains.csv"
-            cmd.extend(["--csv", str(out_file)])
-
-        # Route crtsh_scanner progress logs to stderr so stdout stays pure CSV/JSONL.
-        completed = subprocess.run(cmd, stdout=sys.stderr, stderr=sys.stderr, check=False)
-        if completed.returncode != 0:
-            return completed.returncode
-
-        if out_file.is_file():
-            sys.stdout.write(out_file.read_text(encoding="utf-8"))
-        elif args.output_format == "analysis-csv":
-            sys.stdout.write("domain,level,first_seen,last_seen,is_active\n")
-        elif args.output_format == "csv":
-            sys.stdout.write("domain\n")
-
-    return 0
-
-
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="recon-cli",
@@ -130,7 +99,6 @@ def build_parser() -> argparse.ArgumentParser:
     # Simple single-target tools
     for name, script_rel, help_text in (
         ("whois-bo", "scripts/whois_bo.py", "Query NIC.BO domains and subdomains (CSV stdout)"),
-        ("crtsh", "scripts/crtsh.py", "Enumerate subdomains from crt.sh CT logs (CSV stdout)"),
         ("curl", "scripts/curl.py", "Probe HTTP/HTTPS status and latency via curl (CSV stdout)"),
         ("ipguide", "scripts/ipguide.py", "Query IP/ASN/CIDR metadata via ip.guide (CSV stdout)"),
         ("open-rank", "scripts/open_rank.py", "Query OpenPageRank domain metrics (CSV stdout)"),
@@ -138,6 +106,36 @@ def build_parser() -> argparse.ArgumentParser:
         p = sub.add_parser(name, help=help_text)
         p.add_argument("target", help="Target domain, keyword, IP, or URL (pass after `--`)")
         p.set_defaults(handler=lambda a, s=script_rel: _cmd_simple(s, a))
+
+    # Unified crt.sh (web HTTP or db PostgreSQL)
+    p_crt = sub.add_parser(
+        "crtsh",
+        help="Query crt.sh via HTTP (`--source web`) or PostgreSQL (`--source db`)",
+    )
+    p_crt.add_argument(
+        "--source",
+        choices=("web", "db"),
+        default="web",
+        help="crt.sh backend: 'web' (HTTP API) or 'db' (PostgreSQL). Default: web",
+    )
+    p_crt.add_argument(
+        "--output-format",
+        choices=("csv", "analysis-csv", "jsonl"),
+        default="csv",
+        help="Output format written to stdout (default: csv)",
+    )
+    p_crt.add_argument(
+        "--query-type",
+        choices=("domain", "keyword"),
+        default="domain",
+        help="Query mode (default: domain)",
+    )
+    p_crt.add_argument("--exclude-expired", action="store_true", help="Exclude expired certificates")
+    p_crt.add_argument("--extended", action="store_true", help="Include extended wildcard search")
+    p_crt.add_argument("--db-limit", type=int, default=30000, help="PostgreSQL record limit (--source db)")
+    p_crt.add_argument("--levels", type=int, default=None, help="Allowed extra subdomain levels")
+    p_crt.add_argument("target", help="Domain or keyword query (pass after `--`)")
+    p_crt.set_defaults(handler=_cmd_crtsh)
 
     # DNS tools accepting optional positional record_type after `--`
     for name, script_rel, help_text in (
@@ -171,31 +169,6 @@ def build_parser() -> argparse.ArgumentParser:
     p_tr.add_argument("--max-hops", type=int, default=20, help="Maximum hops (1-64, default: 20)")
     p_tr.add_argument("target", help="Target hostname or IP (pass after `--`)")
     p_tr.set_defaults(handler=_cmd_traceroute)
-
-    # Full crtsh_scanner.py
-    p_scan = sub.add_parser(
-        "crtsh-scanner",
-        help="Run full crt.sh scanner (HTTP or PostgreSQL) emitting CSV or JSONL to stdout",
-    )
-    p_scan.add_argument(
-        "--output-format",
-        choices=("analysis-csv", "csv", "jsonl"),
-        default="analysis-csv",
-        help="Output format written to stdout (default: analysis-csv)",
-    )
-    p_scan.add_argument(
-        "--query-type",
-        choices=("domain", "keyword"),
-        default="domain",
-        help="Query mode (default: domain)",
-    )
-    p_scan.add_argument("--exclude-expired", action="store_true", help="Exclude expired certificates")
-    p_scan.add_argument("--extended", action="store_true", help="Include extended wildcard search")
-    p_scan.add_argument("--use-db", action="store_true", help="Query crt.sh PostgreSQL directly")
-    p_scan.add_argument("--db-limit", type=int, default=30000, help="PostgreSQL record limit")
-    p_scan.add_argument("--levels", type=int, default=None, help="Allowed extra subdomain levels")
-    p_scan.add_argument("target", help="Domain or keyword query (pass after `--`)")
-    p_scan.set_defaults(handler=_cmd_crtsh_scanner)
 
     return parser
 

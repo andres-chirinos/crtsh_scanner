@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/andres-chirinos/crtsh_scanner/odkn/datasets/crtsh-scanner-jsonl.schema.json",
+  "$id": "https://github.com/andres-chirinos/crtsh_scanner/odkn/datasets/crtsh-jsonl.schema.json",
   "title": "crt.sh Raw Certificate Record (JSONL line)",
   "type": "object",
   "properties": {

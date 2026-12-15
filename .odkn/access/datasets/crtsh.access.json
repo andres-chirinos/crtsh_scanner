@@ -3,13 +3,17 @@
   "concept_id": "datasets/crtsh",
   "resources": [
     {
-      "id": "crtsh-cli",
+      "id": "crtsh-web-csv",
       "access_kind": "cli-sandbox",
       "wrapper_provenance": "third-party-adapter",
       "execution_mode": "operator-local-binary",
       "binary_id": "recon-cli",
       "argv_template": [
         "crtsh",
+        "--source",
+        "web",
+        "--output-format",
+        "csv",
         "--",
         {
           "name": "target",
@@ -18,6 +22,118 @@
       ],
       "network_mode": "operator-allowlist",
       "output_format": "csv",
+      "connector_id": "odkn-cli-sandbox"
+    },
+    {
+      "id": "crtsh-db-csv",
+      "access_kind": "cli-sandbox",
+      "wrapper_provenance": "third-party-adapter",
+      "execution_mode": "operator-local-binary",
+      "binary_id": "recon-cli",
+      "argv_template": [
+        "crtsh",
+        "--source",
+        "db",
+        "--output-format",
+        "csv",
+        "--",
+        {
+          "name": "target",
+          "pattern": "^[A-Za-z0-9.-]{1,253}$"
+        }
+      ],
+      "network_mode": "operator-allowlist",
+      "output_format": "csv",
+      "connector_id": "odkn-cli-sandbox"
+    },
+    {
+      "id": "crtsh-web-analysis-csv",
+      "access_kind": "cli-sandbox",
+      "wrapper_provenance": "third-party-adapter",
+      "execution_mode": "operator-local-binary",
+      "binary_id": "recon-cli",
+      "argv_template": [
+        "crtsh",
+        "--source",
+        "web",
+        "--output-format",
+        "analysis-csv",
+        "--exclude-expired",
+        "--",
+        {
+          "name": "target",
+          "pattern": "^[A-Za-z0-9.-]{1,253}$"
+        }
+      ],
+      "network_mode": "operator-allowlist",
+      "output_format": "csv",
+      "connector_id": "odkn-cli-sandbox"
+    },
+    {
+      "id": "crtsh-db-analysis-csv",
+      "access_kind": "cli-sandbox",
+      "wrapper_provenance": "third-party-adapter",
+      "execution_mode": "operator-local-binary",
+      "binary_id": "recon-cli",
+      "argv_template": [
+        "crtsh",
+        "--source",
+        "db",
+        "--output-format",
+        "analysis-csv",
+        "--",
+        {
+          "name": "target",
+          "pattern": "^[A-Za-z0-9.-]{1,253}$"
+        }
+      ],
+      "network_mode": "operator-allowlist",
+      "output_format": "csv",
+      "connector_id": "odkn-cli-sandbox"
+    },
+    {
+      "id": "crtsh-web-jsonl",
+      "access_kind": "cli-sandbox",
+      "wrapper_provenance": "third-party-adapter",
+      "execution_mode": "operator-local-binary",
+      "binary_id": "recon-cli",
+      "argv_template": [
+        "crtsh",
+        "--source",
+        "web",
+        "--output-format",
+        "jsonl",
+        "--exclude-expired",
+        "--",
+        {
+          "name": "target",
+          "pattern": "^[A-Za-z0-9.-]{1,253}$"
+        }
+      ],
+      "network_mode": "operator-allowlist",
+      "output_format": "jsonl",
+      "connector_id": "odkn-cli-sandbox"
+    },
+    {
+      "id": "crtsh-db-jsonl",
+      "access_kind": "cli-sandbox",
+      "wrapper_provenance": "third-party-adapter",
+      "execution_mode": "operator-local-binary",
+      "binary_id": "recon-cli",
+      "argv_template": [
+        "crtsh",
+        "--source",
+        "db",
+        "--output-format",
+        "jsonl",
+        "--",
+        {
+          "name": "target",
+          "pattern": "^[A-Za-z0-9.-]{1,253}$"
+        }
+      ],
+      "network_mode": "operator-allowlist",
+      "output_format": "jsonl",
       "connector_id": "odkn-cli-sandbox"
     }
   ]

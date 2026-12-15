@@ -105,16 +105,17 @@ The analysis CSV will contain: `domain, level, first_seen, last_seen, is_active`
 
 Este repositorio también se expone como un **bundle nativo [ODKN v0.4 / OKF v0.3](https://github.com/andres-chirinos/odkn)** en la raíz:
 
-- **Capa 1 (Semántica y Contratos):** [`index.md`](index.md), [`concepts/`](concepts/index.md), [`datasets/`](datasets/index.md) (10 utilidades CLI con contratos locales `tableschema/2.0` / `jsonschema/2020-12` anclados por `sha256`) y [`computations/pipeline-recon.md`](computations/pipeline-recon.md) (linaje declarativo PROV-O).
-- **Capa 2 (Acceso `cli-sandbox`):** [`.odkn/access/datasets/`](.odkn/access/datasets/) expone cada utilidad a través del entrypoint unificado `recon-cli` cumpliendo `ODKN-E010` (`--` antes de placeholders tipados y sin secretos en el descriptor).
+- **Capa 1 (Semántica y Contratos):** [`index.md`](index.md), [`concepts/`](concepts/index.md), [`datasets/`](datasets/index.md) (9 utilidades CLI con contratos locales `tableschema/2.0` / `jsonschema/2020-12` anclados por `sha256`, unificando `crt.sh` web y PostgreSQL en `datasets/crtsh`) y [`computations/pipeline-recon.md`](computations/pipeline-recon.md) (linaje declarativo PROV-O).
+- **Capa 2 (Acceso `cli-sandbox`):** [`.odkn/access/datasets/`](.odkn/access/datasets/) expone cada utilidad a través del entrypoint unificado `recon-cli` cumpliendo `ODKN-E010` (`--` antes de placeholders tipados y sin secretos en el descriptor). En `datasets/crtsh` se exponen explícitamente ambos modos: `--source web` (HTTP API) y `--source db` (PostgreSQL directo).
 - **Capa 3 (Gobernanza Declarativa):** [`.odkn/policy/`](.odkn/policy/) declara pistas `authoritative: false` y guardrails TLP 2.0 (`TLP:GREEN` + `has_personal_data: true` + `allow_external_llm_context: false` en `datasets/whois-bo` y `computations/pipeline-recon`; `TLP:CLEAR` en el resto).
 
 ## Instalar y ejecutar `recon-cli`
 ```console
 pip install -e .
 recon-cli dig -- example.com A
-recon-cli crtsh -- umsa.bo
-recon-cli crtsh-scanner --output-format analysis-csv --exclude-expired -- example.com
+recon-cli crtsh --source web --output-format csv -- umsa.bo
+recon-cli crtsh --source db --output-format csv -- umsa.bo
+recon-cli crtsh --source db --output-format analysis-csv -- umsa.bo
 ```
 
 Para `datasets/open-rank`, `OPEN_RANK_API_KEY` se inyecta fuera de banda por el operador (nunca se declara en `.odkn/access/`).

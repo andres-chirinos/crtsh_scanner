@@ -3,8 +3,7 @@
 Salidas tabulares (`csv`) y estructuradas (`jsonl`) generadas bajo demanda mediante el entrypoint `recon-cli` (Capa 2 `cli-sandbox`).
 
 * [Registro WHOIS NIC.BO (`whois-bo`)](whois-bo.md) - Dominios y titularidad bajo `.bo` desde `nic.bo` (`TLP:GREEN`).
-* [Subdominios `crt.sh` (`crtsh`)](crtsh.md) - Subdominios únicos extraídos de logs de Certificate Transparency.
-* [Escáner Histórico `crt.sh` (`crtsh-scanner`)](crtsh-scanner.md) - Análisis temporal de vigencia y registros crudos JSONL vía HTTP o PostgreSQL.
+* [Subdominios y Certificados `crt.sh` (`crtsh`)](crtsh.md) - Descubrimiento de subdominios, análisis temporal y JSONL de certificados en dos modos: `web` (HTTP) y `db` (PostgreSQL).
 * [Consulta DNS Estructurada (`dig`)](dig.md) - Registros DNS parseados (`name`, `ttl`, `class`, `type`, `value`).
 * [Consulta DNS Compacta (`dnslookup`)](dnslookup.md) - Resolución rápida vía `dig +short` o `nslookup`.
 * [Sonda ICMP (`ping`)](ping.md) - Métricas de latencia RTT (`min`, `avg`, `max`, `mdev`).

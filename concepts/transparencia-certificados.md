@@ -29,5 +29,4 @@ x-odkn:
 
 Concepto base para las herramientas que consultan certificados SSL/TLS públicos emitidos para un dominio o palabra clave y extraen sus Subject Alternative Names (SAN):
 
-* [Subdominios vía `crt.sh` HTTP (`crtsh`)](../datasets/crtsh.md)
-* [Escáner Histórico y Análisis Temporal `crt.sh` (`crtsh-scanner`)](../datasets/crtsh-scanner.md)
+* [Subdominios y Certificados `crt.sh` (`crtsh`, modos `web` HTTP y `db` PostgreSQL)](../datasets/crtsh.md)
