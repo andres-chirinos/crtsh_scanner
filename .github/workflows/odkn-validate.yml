@@ -37,7 +37,7 @@ jobs:
       - name: Verify all ODKN concepts offline (discovery profile)
         run: |
           odkn verify . --all --min-trust discovery --no-default-trust-config --json > /tmp/odkn-verify.json
-          python -c "import json; rows = json.load(open('/tmp/odkn-verify.json')); assert len(rows) == 22 and all(r['ok'] for r in rows), rows"
+          python -c "import json; rows = json.load(open('/tmp/odkn-verify.json')); assert len(rows) == 24 and all(r['ok'] for r in rows), rows"
 
       - name: Run unit tests
         run: |

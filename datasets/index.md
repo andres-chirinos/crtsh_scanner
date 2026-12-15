@@ -23,3 +23,7 @@ Salidas tabulares (`csv`) y estructuradas (`jsonl`) generadas bajo demanda media
 * [Cobertura Histórica Wayback CDX (`wayback-cdx`)](wayback-cdx.md) - Historial de capturas en Internet Archive (solo lectura).
 * [Archivado Wayback Save Page Now (`wayback-save`)](wayback-save.md) - Envío de URLs a `web.archive.org/save/`.
 * [Rastreo WARC por Profundidad (`warc-crawl`)](warc-crawl.md) - Generación de `.warc.gz` + `.cdx` ISO 28500 con GNU `wget` y manifiesto CSV con `sha256`.
+
+### Renderizado con Navegador / SPA (Ola 2 — `Dockerfile.browser`)
+* [Captura Visual y Terceros (`web-snapshot`)](web-snapshot.md) - Captura PNG renderizada, título post-JS y lista de dominios de terceros vía Playwright Chromium.
+* [Archivo WARC con Navegador (`warc-browser`)](warc-browser.md) - Captura WARC/1.1 ISO 28500 `.warc.gz` + `.cdx` de sitios JS/SPA con control de profundidad y límite de páginas.

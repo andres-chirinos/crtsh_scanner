@@ -1,0 +1,21 @@
+{
+  "$schema": "https://specs.frictionlessdata.io/schemas/table-schema.json",
+  "fields": [
+    { "name": "timestamp", "type": "datetime", "constraints": { "required": true } },
+    { "name": "action", "type": "string", "constraints": { "required": true, "enum": ["web_snapshot"] } },
+    { "name": "target", "type": "string", "constraints": { "required": true } },
+    { "name": "ok", "type": "boolean", "constraints": { "required": true } },
+    { "name": "status", "type": "integer" },
+    { "name": "error", "type": "string" },
+    { "name": "snap_final_url", "type": "string" },
+    { "name": "snap_http_status", "type": "integer" },
+    { "name": "snap_rendered_title", "type": "string", "description": "Título del documento tras la ejecución de JavaScript." },
+    { "name": "snap_requests_count", "type": "integer", "description": "Total de peticiones de red realizadas al renderizar la página." },
+    { "name": "snap_third_party_count", "type": "integer", "description": "Cantidad de hosts de terceros externos contactados." },
+    { "name": "snap_third_party_domains", "type": "string", "description": "Hosts de terceros separados por ';'." },
+    { "name": "snap_console_errors_count", "type": "integer" },
+    { "name": "snap_screenshot_path", "type": "string", "description": "Ruta local al archivo PNG capturado." },
+    { "name": "snap_screenshot_sha256", "type": "string", "description": "Digest SHA-256 de la captura PNG." },
+    { "name": "snap_screenshot_bytes", "type": "integer" }
+  ]
+}

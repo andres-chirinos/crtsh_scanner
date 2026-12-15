@@ -31,3 +31,4 @@ Agrupa las herramientas orientadas a medir cobertura histórica en Internet Arch
 * [Cobertura Histórica Wayback CDX (`wayback-cdx`)](../datasets/wayback-cdx.md)
 * [Archivado en Wayback Machine (`wayback-save`)](../datasets/wayback-save.md)
 * [Rastreo WARC por Profundidad (`warc-crawl`)](../datasets/warc-crawl.md)
+* [Archivo WARC Renderizado con Navegador (`warc-browser`)](../datasets/warc-browser.md)
