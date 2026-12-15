@@ -18,6 +18,7 @@ dependencies = [
     "dnspython",
     "beautifulsoup4",
     "python-dotenv",
+    "cryptography",
 ]
 
 [project.scripts]

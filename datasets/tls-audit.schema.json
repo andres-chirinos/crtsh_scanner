@@ -1,0 +1,23 @@
+{
+  "$schema": "https://specs.frictionlessdata.io/schemas/table-schema.json",
+  "fields": [
+    { "name": "timestamp", "type": "datetime", "constraints": { "required": true } },
+    { "name": "action", "type": "string", "constraints": { "required": true, "enum": ["tls_audit"] } },
+    { "name": "target", "type": "string", "constraints": { "required": true } },
+    { "name": "ok", "type": "boolean", "constraints": { "required": true } },
+    { "name": "status", "type": "string", "constraints": { "required": true } },
+    { "name": "error", "type": "string" },
+    { "name": "tls_port", "type": "integer", "description": "Puerto TCP inspeccionado (default 443)." },
+    { "name": "tls_version", "type": "string", "description": "Versión TLS negociada (ej. TLSv1.3, TLSv1.2)." },
+    { "name": "tls_cipher", "type": "string", "description": "Suite de cifrado negociada." },
+    { "name": "tls_cert_valid", "type": "boolean", "description": "Indica si la cadena X.509 y hostname pasaron validación estricta." },
+    { "name": "tls_validation_error", "type": "string", "description": "Motivo de invalidez si tls_cert_valid es false (expirado, autofirmado, mismatch)." },
+    { "name": "tls_subject_cn", "type": "string", "description": "Common Name (CN) del sujeto del certificado." },
+    { "name": "tls_issuer", "type": "string", "description": "Organización o CN de la autoridad emisora." },
+    { "name": "tls_not_before", "type": "datetime", "description": "Inicio de validez del certificado (UTC)." },
+    { "name": "tls_not_after", "type": "datetime", "description": "Expiración del certificado (UTC)." },
+    { "name": "tls_days_to_expiry", "type": "integer", "description": "Días restantes hasta expiración (negativo si expirado)." },
+    { "name": "tls_san_count", "type": "integer", "description": "Cantidad de nombres DNS en Subject Alternative Name." },
+    { "name": "tls_sans", "type": "string", "description": "Lista de DNS SANs separados por ';'." }
+  ]
+}

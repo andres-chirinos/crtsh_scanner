@@ -1,0 +1,16 @@
+{
+  "$schema": "https://specs.frictionlessdata.io/schemas/table-schema.json",
+  "fields": [
+    { "name": "timestamp", "type": "datetime", "constraints": { "required": true } },
+    { "name": "action", "type": "string", "constraints": { "required": true, "enum": ["tech_detect"] } },
+    { "name": "target", "type": "string", "constraints": { "required": true } },
+    { "name": "ok", "type": "boolean", "constraints": { "required": true } },
+    { "name": "status", "type": "integer" },
+    { "name": "error", "type": "string" },
+    { "name": "tech_final_url", "type": "string" },
+    { "name": "tech_name", "type": "string", "description": "Nombre de la tecnología detectada (ej. WordPress, Nginx, Cloudflare)." },
+    { "name": "tech_category", "type": "string", "description": "Categoría de la tecnología (CMS, Web Server, CDN / WAF, etc.)." },
+    { "name": "tech_version", "type": "string", "description": "Versión detectada cuando está expuesta en firmas." },
+    { "name": "tech_evidence", "type": "string", "description": "Fuentes de evidencia que activaron la firma (header, meta, html, script, cookie)." }
+  ]
+}

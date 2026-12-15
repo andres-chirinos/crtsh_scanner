@@ -10,6 +10,7 @@ RUN apt-get update -qq \
        iputils-ping \
        traceroute \
        curl \
+       wget \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

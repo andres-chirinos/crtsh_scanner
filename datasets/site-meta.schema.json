@@ -1,0 +1,30 @@
+{
+  "$schema": "https://specs.frictionlessdata.io/schemas/table-schema.json",
+  "fields": [
+    { "name": "timestamp", "type": "datetime", "constraints": { "required": true } },
+    { "name": "action", "type": "string", "constraints": { "required": true, "enum": ["site_meta"] } },
+    { "name": "target", "type": "string", "constraints": { "required": true } },
+    { "name": "ok", "type": "boolean", "constraints": { "required": true } },
+    { "name": "status", "type": "integer" },
+    { "name": "error", "type": "string" },
+    { "name": "meta_final_url", "type": "string" },
+    { "name": "meta_http_status", "type": "integer" },
+    { "name": "meta_content_type", "type": "string" },
+    { "name": "meta_server", "type": "string" },
+    { "name": "meta_powered_by", "type": "string" },
+    { "name": "meta_title", "type": "string" },
+    { "name": "meta_description", "type": "string" },
+    { "name": "meta_html_lang", "type": "string" },
+    { "name": "meta_has_hsts", "type": "boolean" },
+    { "name": "meta_has_csp", "type": "boolean" },
+    { "name": "meta_has_xfo", "type": "boolean" },
+    { "name": "meta_has_xcto", "type": "boolean" },
+    { "name": "meta_has_robots_txt", "type": "boolean" },
+    { "name": "meta_has_sitemap_xml", "type": "boolean" },
+    { "name": "meta_has_security_txt", "type": "boolean" },
+    { "name": "meta_internal_links_count", "type": "integer" },
+    { "name": "meta_external_links_count", "type": "integer" },
+    { "name": "meta_external_domains", "type": "string", "description": "Dominios externos enlazados separados por ';'." },
+    { "name": "meta_rss_feeds", "type": "string", "description": "URLs de feeds RSS/Atom separadas por ';'." }
+  ]
+}
